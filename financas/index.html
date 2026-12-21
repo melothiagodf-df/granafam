@@ -442,12 +442,60 @@ function migrarCats(){
   (S.lanc||[]).forEach(L=>{if(L.cat&&CAT_RENOMEAR[L.cat])L.cat=CAT_RENOMEAR[L.cat];if(L.quadrante==null)return;});
   if(S.metas){Object.keys(CAT_RENOMEAR).forEach(o=>{if(o in S.metas){const n=CAT_RENOMEAR[o];if(!(n in S.metas))S.metas[n]=S.metas[o];delete S.metas[o];}});}
 }
+const PARCELAS_VERSAO='2027-02-planilha';
+const PARCELAS_F1='2027-02'; // competência da 1ª coluna da planilha (Fevereiro)
+const PARCELAS_ATUAIS=[
+  ['Renner','brb',107.94,2,'Compras'],
+  ['Manutenção Carro','brb',350.0,5,'Gastos carro'],
+  ['Collant Ju','brb',140.0,1,'Lazer'],
+  ['Bateria Carro','brb',77.0,8,'Gastos carro'],
+  ['Renner','brb',149.32,2,'Compras'],
+  ['Revisão Carro','brb',500.0,3,'Gastos carro'],
+  ['Hotel Porto de Galinhas','brb',282.63,9,'Lazer'],
+  ['Shein','brb',117.31,2,'Compras'],
+  ['Renner','brb',141.84,2,'Compras'],
+  ['Dente Natynha','brb',190.0,5,'Saúde'],
+  ['Ingresso S&J','brb',117.0,7,'Lazer'],
+  ['Festa Ju','brb',210.0,2,'Lazer'],
+  ['GAV Piri','brb',526.63,3,'Lazer'],
+  ['Shopee','brb',91.74,1,'Compras'],
+  ['Tauá','brb',66.87,2,'Lazer'],
+  ['Filtro','brb',59.09,9,'Itens para Casa'],
+  ['Mercado Livre','brb',52.64,4,'Compras'],
+  ['Shopee','brb',71.19,1,'Compras'],
+  ['C&A','brb',69.99,1,'Compras'],
+  ['Renner','brb',251.69,1,'Compras'],
+  ['Reserva','brb',103.14,3,'Lazer'],
+  ['Porto Alto','inter',282.63,10,'Lazer'],
+  ['Ar condicionado','mp',158.55,11,'Itens para Casa'],
+  ['Mercado Livre','mp',40.4,2,'Compras'],
+  ['Mercado Livre','mp',54.08,3,'Compras'],
+  ['Mercado Livre','mp',10.12,2,'Compras'],
+  ['Iphone','mp',240.0,20,'Compras'],
+  ['Cama Ju','mp',150.0,8,'Itens para Casa'],
+  ['Express Plan','bb',20.0,9,'Assinaturas'],
+  ['Zelo','bb',97.41,3,'Itens para Casa'],
+  ['Amazon','azul',39.05,2,'Compras']
+];
+// Troca todas as compras parceladas pela planilha atual (uma vez; a marca sincroniza entre os aparelhos).
+function atualizarParcelas(){
+  if(S.parcVersao===PARCELAS_VERSAO)return false;
+  S.lanc=(S.lanc||[]).filter(L=>L.tipo!=='parcelado');
+  PARCELAS_ATUAIS.forEach(([desc,conta,valor,n,cat])=>{
+    const cd=S.cards.find(c=>c.id===conta);
+    S.lanc.push({id:S.nid++,tipo:'parcelado',desc,conta:cd?conta:'conta',cat,valor,n,valores:null,quadrante:'parcelas',quem:'T',
+      data:cd?openDaFatura(cd,PARCELAS_F1):PARCELAS_F1+'-01',fatura1:PARCELAS_F1});
+  });
+  S.parcVersao=PARCELAS_VERSAO;
+  return true;
+}
 function migrar(){
   migrarCats();
   const brb=S.cards&&S.cards.find(c=>c.id==='brb');
   if(brb&&brb.compOffset===undefined)brb.compOffset=1;
   const th=S.lanc&&S.lanc.find(L=>L.tipo==='entrada'&&L.desc==='Salário Thiago');
   if(th&&th.compOffset===undefined)th.compOffset=1;
+  return atualizarParcelas();
 }
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.v===1){S=o;migrar();return;}}}catch(e){}S=seed();migrar();}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}pushFirebase();}
@@ -470,14 +518,14 @@ let fbRef=null,fbPushing=false;
     fbRef=firebase.database(app).ref('nossobolso');
   }catch(e){console.warn('Firebase indisponível — modo local:',e);}
 })();
-const FB_KEYS=['nid','cards','lanc','pagos','metas','reserva'];
+const FB_KEYS=['nid','cards','lanc','pagos','metas','reserva','parcVersao'];
 function syncPayload(){const p={_version:FB_VERSION,_updated:Date.now()};FB_KEYS.forEach(k=>p[k]=S[k]);return p;}
 function pushFirebase(){
   if(!fbRef)return;
   fbPushing=true;
   fbRef.set(syncPayload()).catch(e=>console.warn('Firebase set falhou:',e)).finally(()=>{setTimeout(()=>{fbPushing=false;},400);});
 }
-function applyRemote(data){FB_KEYS.forEach(k=>{if(data[k]!==undefined)S[k]=data[k];});migrar();try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function applyRemote(data){FB_KEYS.forEach(k=>{if(data[k]!==undefined)S[k]=data[k];});S.parcVersao=data.parcVersao;if(!Array.isArray(S.lanc))S.lanc=Object.values(S.lanc||{}).filter(Boolean);if(migrar())setTimeout(()=>{save();memo={};render(true);toast('Parcelas atualizadas');},0);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function startFirebaseSync(){
   if(!fbRef)return;
   fbRef.once('value').then(snap=>{

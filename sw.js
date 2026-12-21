@@ -1,5 +1,5 @@
 // Service worker: app abre offline; código novo entra na próxima abertura.
-const CACHE = 'nb-v2.0.2';
+const CACHE = 'nb-v2.0.3';
 const ARQS = ['./', 'index.html', 'css/app.css', 'manifest.json', 'js/app.js', 'js/config.js', 'js/util.js', 'js/store.js', 'js/rules.js', 'js/google.js', 'js/ui.js', 'js/parse-whatsapp.js',
   'js/modules/comum.js', 'js/modules/hoje.js', 'js/modules/agenda.js', 'js/modules/lote.js', 'js/modules/planner.js', 'js/modules/viagens.js', 'js/modules/viagem.js', 'js/modules/dinheiro.js', 'js/fin/bridge.js', 'financas/index.html', 'icons/icon-192.png', 'icons/icon-512.png'];
 
