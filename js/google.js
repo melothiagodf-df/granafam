@@ -8,7 +8,7 @@ const TZ = 'America/Sao_Paulo';
 const KEY = 'nb-gtoken';
 let token = null, client = null;
 
-try { const t = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (t && t.exp > Date.now()) token = t; } catch { /* sem token */ }
+try { const t = JSON.parse(localStorage.getItem(KEY) || 'null'); if (t && t.exp > Date.now()) token = t; } catch { /* sem token */ }
 
 export const disponivel = () => !!CONFIG.GOOGLE_CLIENT_ID;
 export const conectado = () => !!token && token.exp > Date.now();
@@ -30,7 +30,7 @@ export async function conectar(silencioso = false) {
       callback: (r) => {
         if (r.error) return fail(new Error(r.error));
         token = { v: r.access_token, exp: Date.now() + (r.expires_in - 60) * 1000 };
-        sessionStorage.setItem(KEY, JSON.stringify(token)); ok(true);
+        localStorage.setItem(KEY, JSON.stringify(token)); ok(true);
       }
     });
     client.requestAccessToken();
@@ -40,7 +40,7 @@ export async function conectar(silencioso = false) {
 async function call(path, opts = {}) {
   if (!conectado()) throw new Error('Google Agenda desconectada');
   const r = await fetch(API + path, { ...opts, headers: { Authorization: 'Bearer ' + token.v, 'Content-Type': 'application/json', ...(opts.headers || {}) } });
-  if (r.status === 401) { token = null; sessionStorage.removeItem(KEY); throw new Error('Sessão do Google expirou'); }
+  if (r.status === 401) { token = null; localStorage.removeItem(KEY); throw new Error('Sessão do Google expirou'); }
   if (!r.ok) throw new Error('Google Agenda: ' + r.status);
   return r.status === 204 ? null : r.json();
 }

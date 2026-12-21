@@ -15,7 +15,7 @@ export const CONFIG = {
     appId: '1:198432639758:web:af27033bb21f7ffd51e55f'
   },
   DB_ROOT: 'nb',  // nó novo no Realtime Database; não mexe nos dados antigos do GranaFam
-  GOOGLE_CLIENT_ID: '',
+  GOOGLE_CLIENT_ID: '198432639758-8ost7mbe8vhdpvfe3ob9qll3vvkjahsu.apps.googleusercontent.com',
   CALENDAR_ID: '9144e67d341afa60a6cb0214edbd292ace8690f75666a5b4d811d9154984466e@group.calendar.google.com', // agenda compartilhada "Família"
   PESSOAS: [
     { id: 'T', nome: 'Thiago' },
