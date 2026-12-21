@@ -1,0 +1,6 @@
+{
+  "rules": {
+    ".read": "auth != null && (auth.token.email == 'EMAIL_DO_THIAGO@gmail.com' || auth.token.email == 'EMAIL_DA_NATALY@gmail.com')",
+    ".write": "auth != null && (auth.token.email == 'EMAIL_DO_THIAGO@gmail.com' || auth.token.email == 'EMAIL_DA_NATALY@gmail.com')"
+  }
+}
