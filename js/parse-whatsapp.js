@@ -6,10 +6,11 @@ const MESES = { janeiro: 1, fevereiro: 2, marco: 3, março: 3, abril: 4, maio: 5
 const SEMANA = { domingo: 0, segunda: 1, terca: 2, terça: 2, quarta: 3, quinta: 4, sexta: 5, sabado: 6, sábado: 6 };
 const CAT_RX = [
   ['medicos', /m[ée]dic|consulta|pediatra|dentista|exame|vacina|cl[ií]nica|hospital|fono|terapia/i],
-  ['criancas', /escola|reuni[aã]o de pais|creche|nata[cç][aã]o|aula|bal[ée]|futebol|berç[aá]rio|formatura/i],
+  ['criancas', /escola|reuni[aã]o (de )?pais|in[ií]cio (das )?f[ée]rias|volta [àa]s aulas|creche|nata[cç][aã]o|aula|bal[ée]|futebol|berç[aá]rio|formatura/i],
   ['viagem', /viagem|voo|aeroporto|hotel|embarque/i],
   ['contas', /venc|boleto|pagar|fatura|mensalidade/i],
-  ['feriados', /feriado/i],
+  ['feriados', /feriado|carnaval|p[aá]scoa|corpus christi|tiradentes|finados|proclama[cç][aã]o/i],
+  ['datas', /dia d[aeo]s (m[aã]es|pais|av[oó]s|crian[cç]as|namorados)|anivers[aá]rio de (namoro|casamento)|bodas/i],
   ['festas', /anivers|festa|churras|almo[cç]o|jantar|confraterniza|casamento|ch[aá] de|batizado|natal|r[eé]veillon|ceia/i]
 ];
 

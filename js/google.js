@@ -1,6 +1,7 @@
 // Google Agenda via Google Identity Services (token no navegador, sem servidor).
 import { CONFIG } from './config.js';
 import { addDays } from './util.js';
+import { categorizar } from './parse-whatsapp.js';
 
 const API = 'https://www.googleapis.com/calendar/v3';
 const SCOPE = 'https://www.googleapis.com/auth/calendar.events';
@@ -74,7 +75,7 @@ export async function listar(de, ate) {
     const p = i.extendedProperties?.private || {};
     const allDay = !!i.start.date;
     return {
-      googleId: i.id, nbId: p.nbId, titulo: i.summary || '(sem título)', cat: p.nbCat || 'outros',
+      googleId: i.id, nbId: p.nbId, titulo: i.summary || '(sem título)', cat: p.nbCat || categorizar(i.summary || ''),
       data: allDay ? i.start.date : i.start.dateTime.slice(0, 10),
       hora: allDay ? '' : i.start.dateTime.slice(11, 16),
       fim: allDay ? addDays(i.end.date, -1) : ''
